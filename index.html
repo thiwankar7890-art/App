@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B6E69">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Ward History</title>
+<style>
+:root{
+ --bg:#E4F2F0;--card:#fff;--ink:#17303A;--mute:#587080;--rule:#C6D9DD;--teal:#0F766E;--teal-ink:#fff;
+ --red:#B4282B;--soft:#DDF0EC;--no:#475569;--field:#F5FAFA;--warnbg:#FFE7E4;--warnink:#8E1B16;
+ --h1:#0B6E69;--h2:#1D4E89;
+ --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg opacity='.16' font-size='30'%3E%3Ctext x='14' y='46'%3E🩺%3C/text%3E%3Ctext x='122' y='40'%3E💊%3C/text%3E%3Ctext x='70' y='116'%3E🫀%3C/text%3E%3Ctext x='164' y='124'%3E🧬%3C/text%3E%3Ctext x='12' y='182'%3E🩸%3C/text%3E%3Ctext x='116' y='198'%3E🫁%3C/text%3E%3C/g%3E%3C/svg%3E");
+}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0D1A1F;--card:#15262D;--ink:#E4EEF1;--mute:#93AAB5;--rule:#28404A;--teal:#2DB3A5;--teal-ink:#06201D;--red:#FF9A9A;--soft:#133A36;--no:#64748B;--field:#0E1C22;--warnbg:#4A1E1B;--warnink:#FFC9C4;--h1:#0A4F4B;--h2:#16365F}}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:var(--pat);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans Sinhala","Iskoola Pota",sans-serif}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(110deg,var(--h1),var(--h2));color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+header h1{font-size:18px;margin:0;flex:1;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45);color:#fff}
+#saved{font-size:12px;opacity:.85}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:8px 14px;font-weight:550}
+.btn.sm{padding:4px 10px;font-size:14px}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.45}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.chip:focus-visible,.mic:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:14px 14px 96px}
+.hero{background:linear-gradient(120deg,var(--h1),var(--h2));color:#fff;border-radius:14px;padding:14px 16px 10px;margin-bottom:12px}
+.hero svg{display:block;width:100%;height:54px}
+.hero .ht{font-weight:650;font-size:17px;margin-top:6px}
+.hero .hs{font-size:22px;letter-spacing:5px;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px;margin-bottom:12px}
+.tools{display:flex;gap:8px;margin-bottom:12px}
+.tools input{flex:1}
+input,textarea,select{width:100%;font:inherit;color:inherit;background:var(--field);border:1px solid var(--rule);border-radius:8px;padding:9px 10px}
+textarea{resize:vertical;min-height:70px}
+.pt{display:flex;gap:10px;align-items:center;cursor:pointer;border-left:5px solid var(--teal)}
+.pt .nm{font-weight:650}
+.pt .meta{font-size:13px;color:var(--mute)}
+.pt .grow{flex:1;min-width:0}
+.pt .pct{font-size:13px;color:var(--teal);font-weight:700}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.empty .big{font-size:54px;display:block}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:2px 14px 10px;margin:0 -14px;scrollbar-width:thin}
+.chip{flex:none;border:1.5px solid var(--rule);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px}
+.chip.started{border-color:var(--teal)}
+.chip.done:not(.cur){background:var(--soft);border-color:var(--teal)}
+.chip.cur{background:var(--teal);border-color:var(--teal);color:var(--teal-ink);font-weight:650}
+h2{font-size:19px;margin:6px 0 2px}
+h3{font-size:14px;margin:0;color:var(--teal);font-weight:700}
+.gh{display:flex;align-items:center;gap:8px;margin:18px 0 4px;padding-top:12px;border-top:2px solid var(--soft)}
+.gh h3{flex:1}
+.hint{font-size:13px;color:var(--mute);margin:0 0 10px}
+.q{padding:11px 0;border-bottom:1px solid var(--rule)}
+.q:last-child{border-bottom:0}
+.qt{margin-bottom:7px}
+.en{display:block;font-weight:550}
+.si{display:block;color:var(--red);font-size:14px}
+.nosi .si{display:none}
+.row{display:flex;gap:8px;align-items:center}
+.seg{display:flex;gap:6px}
+.seg button{min-width:64px;border:1px solid var(--rule);background:var(--field);border-radius:8px;padding:7px 14px;font-weight:600}
+.seg button.on-y{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
+.seg button.on-n{background:var(--no);border-color:var(--no);color:#fff}
+.notebox{display:none;position:relative;margin-top:7px}
+.q[data-v="y"] .notebox,.notebox.has{display:block}
+.notebox input{padding-right:46px}
+.ta{position:relative}
+.ta textarea{padding-right:46px}
+.mic{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:var(--card);font-size:16px;padding:0;line-height:1}
+.mic.rec{background:#D32F2F;border-color:#D32F2F;animation:pulse 1.1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(211,47,47,.25)}}
+@media(prefers-reduced-motion:reduce){.mic.rec{animation:none}}
+.calc{background:var(--soft);border-radius:8px;padding:10px 12px;font-weight:650}
+.warn{background:var(--warnbg);color:var(--warnink);border:1.5px solid var(--red);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-weight:650}
+.skipbtn{width:100%;margin:8px 0 4px;border-style:dashed;background:var(--soft)}
+.skipped{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:12px;font-weight:600;margin-top:8px}
+.skipped span{flex:1}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.toolbar select{flex:1}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--rule);padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.foot div{max-width:720px;margin:0 auto;display:flex;gap:8px}
+.foot .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#1B2A3A;color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;max-width:90vw;z-index:20}
+dialog{border:1px solid var(--rule);border-radius:12px;background:var(--card);color:var(--ink);width:min(94vw,640px);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog textarea{min-height:200px;font:13px/1.4 ui-monospace,Menlo,monospace}
+.sum{min-height:60vh;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+.banner{font-size:13px;background:var(--soft);border-radius:8px;padding:8px 10px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <button class="btn" id="back" hidden aria-label="Back to patient list">‹ Patients</button>
+  <h1 id="title">🩺 Ward History</h1>
+  <span id="saved"></span>
+  <button class="btn" id="sumbtn" hidden>Summary</button>
+</header>
+<main id="app"></main>
+<div class="foot" id="foot" hidden><div>
+  <button class="btn" id="prev">Previous</button>
+  <button class="btn pri" id="next">Next</button>
+</div></div>
+<div id="toast" hidden></div>
+
+<dialog id="dlg">
+  <h2 style="margin-top:0">💾 Backup and restore</h2>
+  <p class="hint">Copy this text somewhere safe, or download it as a file. To restore on another device, paste a backup here and tap Import. Imported patients are merged by ID.</p>
+  <textarea id="bk" spellcheck="false"></textarea>
+  <div class="row" style="margin-top:10px;flex-wrap:wrap">
+    <button class="btn" id="bkcopy">Copy</button>
+    <button class="btn" id="bkdl">Download file</button>
+    <button class="btn pri" id="bkimp">Import</button>
+    <button class="btn" id="bkclose" style="margin-left:auto">Close</button>
+  </div>
+  <p class="hint" id="bkmsg" style="margin-top:8px"></p>
+</dialog>
+
+<script>
+/* ---------- Questionnaire (from the Sinhala history-taking notes) ---------- */
+const Y=(id,en,si,sif)=>({id,en,si,t:"y",sif});
+const T=(id,en,si)=>({id,en,si,t:"t"});
+const A=(id,en,si)=>({id,en,si,t:"a"});
+const AN=(id,en,si)=>({id,en,si,t:"an"});   // detail box with a "No" button
+const N=(id,en,si)=>({id,en,si,t:"n"});
+const D=(id,en,si)=>({id,en,si,t:"d"});
+const SEL=(id,en,si,opts)=>({id,en,si,t:"s",opts});
+const C=(id,en)=>({id,en,t:"c"});
+const G=(title,items)=>({title,items});
+
+const S=[
+{id:"details",em:"🪪",nav:"Details",title:"Patient details",groups:[G("",[
+  T("bht","BHT no. (Bed Head Ticket)",""),
+  T("name","Name","nama"),
+  N("age","Age (fills in from date of birth)","vayasa"),
+  SEL("sex","Sex","stri - female, purusha - male",["Female","Male"]),
+  Y("preg","Currently pregnant","gab aran tiyenawada","sex=Female"),
+  T("occ","Occupation","rekiyawa"),
+  A("addr","Address","lipinaya"),
+  T("marital","Marital status","bandalada?"),
+  D("dob","Date of birth","upandinaya?"),
+  A("known","Known illnesses, or previously well?","kalin ledawela thiyenawada?")])]},
+
+{id:"pc",em:"🗣️",nav:"Complaint",title:"Presenting complaint",groups:[G("",[
+  A("pc_main","Main complaint with duration","ai admit wune, admit wela kochara dawasada?"),
+  AN("pc_sub","Subsidiary complaints with durations (tap No if none)","wena leda roga monawada, kochara kalathda?"),
+  A("pc_own","In the patient's own words","")])]},
+
+{id:"hpc",em:"📋",nav:"HPC",title:"History of presenting complaint",hint:"Run SOCRATES for each symptom.",groups:[G("",[
+  A("h_last","When was he/she last quite well?","anthimata hondawela hitiye kawadada?"),
+  A("s_site","Site: exact location, ask the patient to point. Diffuse or localised? Superficial or deep?","kothenada ridenne? methane witharida nathn thawathng ridenawada? kakuma eliyen witharada nathn athulenuth thiyenawada?"),
+  A("s_onset","Onset: rapid, gradual or instantaneous? Constant or periodic? Getting better or worse? What was he/she doing when it began?","ekaparatamada nathn himin himinda? digetama thiyenawada nathn sarin sareda? tika tika hondawenawada nathn thawa wadiwenawada? koi welawaeda ledawune?"),
+  A("s_char","Character: sharp, dull, stabbing, boring, burning, cramp, compressing, aching","thiyunuda, kapuna wage, kammalida, pichunada, peshi adilada, thada?"),
+  AN("s_rad","Radiation: when, to where, which way (circular or right through)","kawada? koheda? monawage?"),
+  AN("s_assoc","Associated symptoms","wena mokakhari prshna thiyenawada?"),
+  A("s_time","Timing: exact date and time, what first went wrong, similar past episodes, why come now if chronic, what was done at home or local hospital","kawadada e prashna patan gate? mulinma mokakda une? kalin me wage wela thiyenawada? godak kal tibba ledakda?"),
+  A("s_exac","Exacerbating and relieving factors: posture, drugs, movement, rest, coughing, breathing","iriyaw wenas karaddi / beheth walin / nikan innakota / kahinakota / husma gannakota ridena eka adu wedi welada?"),
+  SEL("s_sev","Severity","",["Mild (ignorable)","Moderate (cannot ignore, no effect on ADL)","Severe (marked effect on ADL)"]),
+  A("h_done","What has been done so far",""),
+  A("h_etio","Possible aetiology (causes)",""),
+  A("h_comp","Complications status","")])]},
+
+{id:"gexam",em:"🧑‍⚕️",nav:"General",title:"General examination",hint:"Tap Yes to describe a finding. Tap No if it is absent.",bulk:true,groups:[G("",[
+  Y("ge_pal","Pallor",""),
+  Y("ge_ict","Icterus",""),
+  Y("ge_cya","Cyanosis",""),
+  Y("ge_clu","Clubbing",""),
+  Y("ge_koi","Koilonychia",""),
+  Y("ge_lym","Lymphadenopathy",""),
+  Y("ge_oed","Oedema","")])]},
+
+{id:"cvs",em:"🫀",nav:"CVS",title:"Systematic review: CVS",skip:"sec",groups:[G("",[
+  Y("cv_cp","Chest pain","papuwa ridenawada"),
+  Y("cv_sob","SOB on exertion","mahansi weddi husma ganna amaruda"),
+  Y("cv_pnd","Woken from sleep by SOB (PND)","reta ekaparata husma ganna amaru wela aharenoda"),
+  Y("cv_orth","Orthopnoea","hansi wela innakota husma ganna amaruda"),
+  Y("cv_ankle","Ankle swelling","kakul idimilada"),
+  Y("cv_race","Racing heart","papuwa gahena eka wedida"),
+  Y("cv_irr","Irregular beats","papuwa gahena eka akramawathda"),
+  Y("cv_palp","Palpitations","papuwa gahenawa danenawada"),
+  Y("cv_black","Blackouts, dizziness, blackout on exertion","karakavilla"),
+  Y("cv_claud","Leg pain on exertion","weda karaddi kakul ridenna gannawada"),
+  Y("cv_cold","Hands or feet turning blue and cold","ath kakul seethala wela nil pata wenawada"),
+  T("cv_walk","Walking distance on flat ground","kochchara dura mahansi nethuwa awidinna puluwanda")])]},
+
+{id:"rs",em:"🫁",nav:"RS",title:"Systematic review: RS",skip:"sec",groups:[G("",[
+  Y("rs_sob","SOB","hathiya thiyenawada"),
+  Y("rs_dys","Dyspnoea (wheeze or not, stairs climbed, walk and talk, at rest, orthopnoea or PND)","husma ganna amaruwak tiyenawada"),
+  Y("rs_cough","Cough: productive or not, precipitants, posture","kessa; monawa karaddida kessa enne"),
+  Y("rs_shiv","Cough with shivers, shakes, SOB or chest pain","papuwa ridenawada"),
+  Y("rs_haem","Haemoptysis","kahinakota le yanawada"),
+  T("rs_col","Colour of sputum","sema mona patada"),
+  T("rs_qty","Quantity of sputum","kochchara sema yanawada"),
+  Y("rs_snore","Snoring","reta nidagannakota gorawanawada"),
+  Y("rs_wheeze","Wheezing","aduma tiyenawada"),
+  Y("rs_fall","Falling asleep easily (e.g. when driving)","ekaparata ninda yanawada"),
+  Y("rs_fever","Fever and chest pain","una"),
+  Y("rs_ns","Night sweats","reta daadiya danawada"),
+  Y("rs_tb","History of TB or pneumonia","kalin kshaya roge / pneumonia hadila tiyenawada"),
+  Y("rs_voice","Voice changes","katahanda wenas welada"),
+  Y("rs_breast","Breast lumps, bleeding, discharge","piyayuru wala gatithi awilla tiyenawada")]),
+  G("Quick words",[C("rs_words","Cough kessa, Sputum sema, Fever una, Breath husma, Cool seethala, Swallow killin, Wheezing aduma")])]},
+
+{id:"git",em:"🍽️",nav:"GIT",title:"Systematic review: GIT",skip:"sec",groups:[G("",[
+  T("gi_diet","Diet (what, when)","kanne monawada, keeyatada"),
+  Y("gi_dysp","Indigestion or dyspepsia","aj eerna tiyenawada"),
+  Y("gi_heart","Heartburn (burning behind sternum, when, how often, bending or lying down)","papuwe dawillak enawada"),
+  Y("gi_dysph","Difficulty swallowing (solid, liquid or both)","gilinna amaruda; hayya (solid) ewada? diyara (liquid) ewada?"),
+  T("gi_stuck","Where does the food stick, and progression","koheda kema hira wenawa wage danenne"),
+  Y("gi_naus","Nausea","wamaneta wage enawada"),
+  Y("gi_vom","Vomiting: amount, content (digested or undigested, bile), how often, preceded by nausea or sudden","wamane yanawada; kochcharada; kochchara kalekata serayakda"),
+  Y("gi_hae","Vomiting blood: recent nosebleeds, frequency, nature, volume, colour, preceded by pain or headache","wamane ekka le yanawada"),
+  Y("gi_pain","Abdominal pain or discomfort (pain analysis)","bada ridenawada"),
+  A("gi_feces","Faeces: colour, consistency, size, sinking or floating, smell, frequency","mala paha: paata, hayyada mrudu da, pramanaya, wathure paa wenawada gilenawada, gandakda, kee serayakda"),
+  Y("gi_dist","Abdominal distension (when, progression, painful, relieved by defecation, vomiting or belching)","bada pipila wage danenawada"),
+  Y("gi_inc","Faecal incontinence","mala paha yana eka palanaya karaganna amaruda"),
+  Y("gi_blood","Bloody stools: colour, mixed or on top, before, after or with stools","mala paha ekka le yanawada"),
+  Y("gi_diar","Diarrhoea","bade amaruwa"),
+  Y("gi_cons","Constipation","mala baddaya"),
+  Y("gi_loa","Loss of appetite (true LOA or avoiding food due to pain) / increased appetite","kema ruchiya aduda / wedida"),
+  Y("gi_low","Loss of weight","bara adu welada"),
+  Y("gi_reg","Regurgitation: what comes, how often, digested or not, precipitated by straining or stooping","kema ihalata enawada"),
+  Y("gi_prb","PR bleeding (bright or dark, amount, mixed or on top, after faeces or throughout)",""),
+  Y("gi_prol","Prolapse (what, when, reduces spontaneously or not)","guda margen eliyata neranawa wage therenawada"),
+  Y("gi_ten","Tenesmus (urgent, painful, unproductive effort to pass faeces)",""),
+  Y("gi_flat","Flatus: mucus or pus, pain, timing relative to defecation","waathe yanawada, sema wage yanawada")])]},
+
+{id:"gut",em:"💧",nav:"GUT",title:"Systematic review: GUT",skip:"sec",groups:[G("",[
+  Y("gu_pain","Pain: loin, groin or suprapubic; nature, severity","ina, ikiliya, yati bada"),
+  Y("gu_rad","Radiation to groin and scrotum","wrushana kosha walata pathirenawada"),
+  Y("gu_dys","Dysuria","muthra karanna amaruda"),
+  Y("gu_str","Stream (long or interrupted)","muthra eka digata yanawada"),
+  Y("gu_luts","Delay, hesitancy, urgency, frequency, anuria, dribbling",""),
+  Y("gu_noc","Nocturia","reta muthra yanawa wedida"),
+  A("gu_vol","Volume, colour changes, blood in urine",""),
+  Y("gu_ur","Uraemic symptoms (headache, drowsiness, visual disturbance, fits, vomiting)",""),
+  Y("gu_ed","Erectile dysfunction or reduced libido","lingika ashawan aduyda"),
+  Y("gu_rash","Genital rashes and lumps","linga pradeshaye thuwala tiyenawada"),
+  Y("gu_std","STDs","lingika roga tiyenawada"),
+  Y("gu_uti","History of UTI","muthra asaadana hadila tiyenawada"),
+  Y("gu_cal","History of renal calculi","muthra gal hedila tiyenawada"),
+  Y("gu_per","Period irregularity, dysmenorrhoea","osap kaleta wedanawa tiyenawada"),
+  Y("gu_men","Menorrhagia, dyspareunia","sansargaya wedanathmakada")])]},
+
+{id:"haem",em:"🩸",nav:"Haem",title:"Systematic review: Haematology",skip:"sec",groups:[G("",[
+  Y("hm_bruise","Easy bruising","lesiyen thalum thuwal enawada"),
+  Y("hm_fever","Fever, shivers","wewlanawada"),
+  Y("hm_bleed","Difficulty stopping bleeding","digatama le yanawada"),
+  Y("hm_lump","Lumps in axilla, neck or groin","kihille gatithi tiyenawada"),
+  Y("hm_clot","Blood clots in legs or lungs","")])]},
+
+{id:"ms",em:"🦴",nav:"MS",title:"Systematic review: Musculoskeletal",skip:"sec",groups:[G("",[
+  Y("ms_jp","Joint pain","handi ridenawada"),
+  Y("ms_red","Red joints","handi rathu welada"),
+  Y("ms_sw","Swollen joints","idimilada"),
+  Y("ms_mv","Painful movement","holawanna amaruda"),
+  Y("ms_rash","Skin rashes","hame palu dala tiyenawada"),
+  Y("ms_bk","Back and neck pain","konda ridenawada, bella ridenawada"),
+  Y("ms_de","Dry eyes","es welilada"),
+  Y("ms_re","Red eyes","es rathu pata welada"),
+  Y("ms_dm","Dry mouth","kata welilada"),
+  Y("ms_ul","Oral ulcers","kate thuwala tiyenawada"),
+  Y("ms_ra","History of RA or gout","arthritis hedila tiyenawada"),
+  Y("ms_ray","Fingers painful, white or blue in cold","angili ridenawada, sudu meli wenawada, nil pata wenawada")])]},
+
+{id:"endo",em:"🦋",nav:"Endo",title:"Systematic review: Endocrine",skip:"sec",groups:[G("",[
+  Y("en_neck","Neck swelling","belle idimenawada"),
+  Y("en_tr","Hand tremor","atha gahenawada"),
+  Y("en_int","Heat or cold intolerance","rasne saha seethala dara ganna barida"),
+  Y("en_hx","Thyroid or diabetic history",""),
+  Y("en_sw","Excess sweating","nitharama dadiya danawada"),
+  Y("en_fat","Fatigue","thehettuwa enwada nitharama"),
+  Y("en_hsv","Hair, skin or voice changes","keswala, samae, katahade wensak tinawada"),
+  Y("en_th","Unusual thirst","nithrama thibaha enawada"),
+  T("en_urine","Amount of urine (normal?)","yana muthra pramanaya normal da")])]},
+
+{id:"repro",em:"🤰",nav:"Repro",title:"Reproductive and menstrual",skip:"sec",groups:[
+  G("Reproductive",[
+  Y("rp_preg","Pregnancies, miscarriages, GDM, PIH, delivery complications, Gyn and Obs surgeries (LSCS)","gab aran tienwada"),
+  Y("rp_bp","Breast pain","kakkum"),
+  Y("rp_nip","Nipple discharge","breast eken monawahari srawayanwenawada")]),
+  G("Menstrual",[
+  T("mn_men","Age at menarche","loku lamayek wune koi kaleda"),
+  T("mn_lmp","LMP","dawas keeyakata serayakda"),
+  T("mn_len","Normal length of bleeding","kochchra kalayak tienwada"),
+  Y("mn_reg","Irregular periods","krmawathda"),
+  Y("mn_pain","Painful periods","kakkumada"),
+  Y("mn_mid","Midcycle pain","menses athramada kakkum enawada"),
+  T("mn_meno","Menopause (when)","menses nathara wune kawadada"),
+  Y("mn_post","Post-menopausal symptoms (flushing) or PMB","reta dadiya danawada, rasne wage danenawada"),
+  Y("mn_vary","Symptoms vary with periods",""),
+  Y("mn_misc","Miscarriages","lamay hambenna indala nethiwela tiyenawada"),
+  T("mn_gp","Number of pregnancies and deliveries","keep arak gab aran tiyenawada"),
+  T("mn_type","Type of delivery (normal or caesarean)","kohomada daruwa hambawune normalda ceserianda")])]},
+
+{id:"cns",em:"🧠",nav:"CNS",title:"Systematic review: CNS",skip:"sec",groups:[G("",[
+  Y("cn_head","Headaches","oluwe kakkum thiyenwada"),
+  Y("cn_faint","Faints","kalanthe waenawada"),
+  Y("cn_fits","Fits, blacking out","fits"),
+  Y("cn_vis","Vision or hearing deficits","kan ahenne nathi gathi, as penne nathi gathi"),
+  Y("cn_tin","Tinnitus","goshawal ahenawa"),
+  Y("cn_diz","Dizziness","kammali gathi"),
+  Y("cn_mem","Memory loss","mathakaya nathi gathi"),
+  Y("cn_conc","Poor concentration","yamakata awadanaya nathi gathi"),
+  Y("cn_weak","Weak, numb or clumsy limbs","kalkul durwalada hiriwatilada"),
+  Y("cn_str","History of stroke or head injury",""),
+  Y("cn_sleep","Sleeping difficulty","nindayanne nathi gathi"),
+  Y("cn_mood","Mood or behaviour changes (depressed, sad, anxious)","ikamanata kenthi yana gathi ho hasirime wenasak tienwada")])]},
+
+{id:"past",em:"📜",nav:"Past hx",title:"Past medical and surgical history",skip:"grp",groups:[
+  G("Past history",[
+  A("pm_adm","Past admissions and operations","kalin admit wela tinawada"),
+  A("pm_child","Past and childhood illnesses","podikale mokk hari ledak thibila thinawada"),
+  A("pm_gyn","Gyn and Obs problems","gab ganime ho wenath e sambanda gatalu thienwada"),
+  A("pm_sx","Surgery with long-term effects (CA, bowel, cardiothoracic), implants","kruthima dathu thanpathkirim karala tianwada"),
+  A("pm_chron","Chronic illnesses and duration (DM, HTN, hypercholesterolaemia, IHD, asthma, arthritis, psychiatric, other)","dirgakalina roga"),
+  A("pm_docs","Previous doctors","kalin beheth karapu doctorsla kuada"),
+  A("pm_man","How it was managed","kohomada lede hodawune"),
+  A("pm_dde","Drugs, diet, exercise","beheth / aahara wela / wiyayam"),
+  A("pm_know","Complications, knowledge of illness, what to do in emergencies (e.g. hypoglycaemia), emergencies so far",""),
+  A("pm_rec","Daily records (BP, CBS, BMI)","")]),
+  G("MJ THREADS",[
+  Y("mj_mi","Myocardial infarction","hadawath roga"),
+  Y("mj_j","Jaundice","sengamalaya"),
+  Y("mj_tb","Tuberculosis","kshaya rogaya"),
+  Y("mj_htn","Hypertension","adi rudira peedana thathawa"),
+  Y("mj_ra","Rheumatoid arthritis","handi roga"),
+  Y("mj_ep","Epilepsy","apasmaaraya"),
+  Y("mj_as","Asthma","aduma"),
+  Y("mj_dm","Diabetes mellitus","diyawadiyawa"),
+  Y("mj_st","Stroke","mole rudira kati hirawimak")])]},
+
+{id:"drugs",em:"💊",nav:"Drugs",title:"Drug history",skip:"grp",hint:"Ask to see prescriptions. Ask about patches, implants, inhalers and contraceptives. Assess compliance.",groups:[
+  G("Current medicines",[
+  A("dr_cur","Current medicines with indications","dan bona beheth monawada"),
+  A("dr_dose","Dosage, length of treatment, regimen","kochchara kalda")]),
+  G("Drug classes",[
+  Y("dr_bp","Blood pressure",""),Y("dr_chl","Cholesterol",""),Y("dr_dm","Diabetes",""),
+  Y("dr_art","Arthritis",""),Y("dr_anx","Anxiety",""),Y("dr_dep","Depression",""),
+  Y("dr_imp","Impotence",""),
+  Y("dr_con","Contraception","upath palana pethi gannawada"),
+  Y("dr_hrt","HRT",""),Y("dr_epi","Epilepsy","apasmare"),
+  Y("dr_ac","Anticoagulant",""),Y("dr_ab","Antibiotics",""),
+  Y("dr_otc","Over the counter: painkillers, aspirin, antihistamine, vitamins","wedana nashaka"),
+  Y("dr_op","Opioids (length of use)",""),
+  Y("dr_ayu","Natural or alternative medication","Ayurveda"),
+  Y("dr_long","Past steroids, chemotherapy or radiotherapy",""),
+  Y("dr_rec","Recreational drugs, needle sharing",""),
+  Y("dr_phys","Physiotherapy, rehabilitation",""),
+  Y("dr_sup","Dietary supplements and restrictions","")]),
+  G("Allergies and ADRs",[A("dr_all","Allergies and ADRs (drug, food, plaster) and what the effect was","")])]},
+
+{id:"family",em:"👨‍👩‍👧",nav:"Family",title:"Family history",skip:"grp",groups:[
+  G("Family background",[
+  A("fm_str","Family structure","gedara kauru kauruda inne"),
+  A("fm_occ","Occupations","rassawal monawada"),
+  A("fm_inc","Income and health problems","arthika gatalu ho saukya gatalu tiyenawada"),
+  A("fm_diet","Spirituality, diet, water sources","kaama biima kohomadada sapayaganne"),
+  T("fm_cook","Who does the cooking","kauda uyanne"),
+  Y("fm_pets","Pets","surathal saththu athi karanawada")]),
+  G("Family history of",[
+  Y("fh_ihd","IHD",""),Y("fh_htn","HTN",""),Y("fh_dm","DM",""),
+  Y("fh_ca","Bowel or breast cancer",""),Y("fh_hem","Haemophilia",""),
+  Y("fh_ai","Autoimmune diseases","")]),
+  G("Deaths and family tree",[
+  A("fm_cod","Health and cause of death of parents and siblings, age at death",""),
+  A("fm_tree","Family tree: early deaths","pawule akal marana wela tinawada")])]},
+
+{id:"social",em:"🏠",nav:"Social",title:"Social history and lifestyle",skip:"grp",groups:[
+  G("Living and lifestyle",[
+  T("so_edu","Level of education","kee wasaranwenakam igenagena thinawada"),
+  T("so_birth","Place of birth, recent migrant, ethnic background","ipadune koheda"),
+  T("so_live","Living circumstances (house, flat, etc.)","koheda inne"),
+  T("so_who","Who else is at home","thawa kauda inne gedara"),
+  A("so_emerg","Emergency arrangements if elderly or frail","hadisi asanipayak awoth krnne mokkda"),
+  A("so_ex","Exercise and general fitness","")]),
+  G("🚬 Smoking",[
+  Y("sm_ever","Ever smoked","dum bila thinawada"),
+  N("sm_day","Cigarettes per day","dawasakata kiyak witara"),
+  N("sm_yrs","Years smoked","aurudu kiyak witara"),
+  T("sm_type","Type","mokakda warge"),
+  T("sm_stop","Ever stopped? Why? For how long?","nawaththala tinawada, ayi, kochchara kalayakda"),
+  C("py","Pack-years")]),
+  G("🍺 Alcohol",[
+  Y("al_use","Drinks alcohol","alchohol pawichchi kannawada"),
+  T("al_type","Types","mona wargenda"),
+  T("al_amt","How much","kochchrak"),
+  T("al_freq","How often","nitharama bonawada"),
+  T("al_dur","How long (chronic, occasional, social)","kochcra kalayak wenawada"),
+  Y("al_harm","Knows the harmful effects of alcohol and smoking","")]),
+  G("CAGE (any one positive is enough)",[
+  Y("cg_c","Cut down: felt the need to","bona eka nathara karanna hithila tiyenawada"),
+  Y("cg_a","Annoyed: others criticised your drinking","bona eka gena anith aya benala tiyenawada"),
+  Y("cg_g","Guilty about drinking","bona eka weradiy kiyala hithila tiyenawada"),
+  Y("cg_e","Eye opener: drink early morning or to calm nerves","hemadama udeta poddak bonna oneda"),
+  C("cage","CAGE score")]),
+  G("Occupation",[
+  T("oc_do","What do you do, work hours","rekiyawa mokakda, peya keeyakda"),
+  Y("oc_exp","Exposure to dust, smoke, asbestos, chemicals","duwili, duma"),
+  T("oc_co","Co-workers' health",""),
+  T("oc_job","Job satisfaction","rassawa gena sathutuda")]),
+  G("✈️ Travel and immunisation",[
+  Y("tr_trav","Recent overseas travel","langadi rata giyada"),
+  A("tr_dest","Destinations and living conditions (food, drink, environment)","mona ratawal walada"),
+  A("tr_imm","Recent immunisations (Hep B, pneumococcal, HiB, influenza)","langadi beheth widala tiyenawada")]),
+  G("Impact of illness",[
+  A("im_adl","Effect of illness on ADL (work, education, dressing, washing), physical and psychological effects, self-esteem, family problems",""),
+  A("im_know","Patient's knowledge of the disease, treatment and complications",""),
+  A("sx_hx","Sexual history","")])]}
+];
+
+const ITEMS={};
+S.forEach(s=>s.groups.forEach((g,k)=>{g.id=s.id+"_"+k;g.items.forEach(i=>ITEMS[i.id]=i)}));
+const countable=(s,g)=>(g?[g]:s.groups).flatMap(x=>x.items).filter(i=>i.t!=="c");
+
+/* ---------- Storage: window.storage, else localStorage, else memory ---------- */
+const mem=new Map();
+const lsOK=(()=>{try{localStorage.setItem("__t","1");localStorage.removeItem("__t");return true}catch(e){return false}})();
+const useWS=!!window.storage,useLS=!useWS&&lsOK;let persisted=useWS||useLS;
+if(navigator.storage&&navigator.storage.persist){try{navigator.storage.persist()}catch(e){}}
+async function dbSave(r){const k="pt:"+r.id,v=JSON.stringify(r);
+  try{if(useWS){await window.storage.set(k,v,false);return true}
+      if(useLS){localStorage.setItem(k,v);return true}}catch(e){persisted=false}
+  mem.set(k,v);return false}
+async function dbLoadAll(){const out=[];
+  try{if(useWS){const r=await window.storage.list("pt:",false);for(const k of ((r&&r.keys)||[])){try{const g=await window.storage.get(k,false);if(g)out.push(JSON.parse(g.value))}catch(e){}}}
+      else if(useLS){for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("pt:")){try{out.push(JSON.parse(localStorage.getItem(k)))}catch(e){}}}}}catch(e){}
+  for(const [k,v] of mem){const o=JSON.parse(v);if(!out.some(x=>x.id===o.id))out.push(o)}
+  return out.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))}
+async function dbDelete(id){const k="pt:"+id;mem.delete(k);
+  try{if(useWS)await window.storage.delete(k,false);else if(useLS)localStorage.removeItem(k)}catch(e){}}
+
+/* ---------- State ---------- */
+let view="list",cur=null,si=0,records=[],query="",showSi=true,delArm=null,saveTimer=null,voiceLang="en-US",deferredInstall=null;
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const val=id=>cur&&cur.data[id]?cur.data[id].v||"":"";
+const note=id=>cur&&cur.data[id]?cur.data[id].n||"":"";
+const newId=()=>"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const sk=(r,key)=>!!(r.data["_sk_"+key]&&r.data["_sk_"+key].v==="y");
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
+
+function ageFrom(dob){const d=new Date(dob);if(isNaN(d))return null;const n=new Date();let a=n.getFullYear()-d.getFullYear();
+  const m=n.getMonth()-d.getMonth();if(m<0||(m===0&&n.getDate()<d.getDate()))a--;return(a>=0&&a<150)?a:null}
+
+function progress(r){let tot=0,ans=0;
+  S.forEach(s=>{const secSkip=s.skip==="sec"&&sk(r,s.id);
+    s.groups.forEach(g=>{const it=countable(s,g),gSkip=secSkip||(s.skip==="grp"&&sk(r,g.id));
+      it.forEach(i=>{tot++;const d=r.data[i.id];if(gSkip||(d&&(d.v||d.n)))ans++})})});
+  return tot?Math.round(ans/tot*100):0}
+function secState(s,r){
+  if(s.skip==="sec"&&sk(r,s.id))return"done";
+  let all=true,any=false;
+  s.groups.forEach(g=>{if(s.skip==="grp"&&sk(r,g.id)){any=true;return}
+    countable(s,g).forEach(i=>{const d=r.data[i.id];if(d&&(d.v||d.n))any=true;if(!(d&&d.v))all=false})});
+  return all?"done":any?"started":""}
+
+/* ---------- Rendering ---------- */
+function setHeader(){
+  $("#back").hidden=view==="list";
+  $("#sumbtn").hidden=view==="list";
+  $("#foot").hidden=view!=="form";
+  $("#title").textContent=view==="list"?"🩺 Ward History":(val("name")||"New patient");
+  $("#saved").textContent="";
+}
+
+const HERO=`<div class="hero"><svg viewBox="0 0 600 54" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 H140 L156 30 L170 8 L188 50 L204 22 L216 30 H330 L346 30 L360 12 L378 48 L392 26 L402 30 H600" stroke="#fff" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/></svg><div class="ht">Take a full history, one system at a time</div><div class="hs" aria-hidden="true">🩺 💊 🫀 🫁 🧠 🩸 🦴</div></div>`;
+
+function renderList(){
+  view="list";setHeader();app.className="";
+  const q=query.trim().toLowerCase();
+  const rows=records.filter(r=>{if(!q)return true;const d=r.data;return [d.name,d.bht,d.pc_main,d.addr].some(x=>x&&String(x.v||x.n||"").toLowerCase().includes(q))});
+  app.innerHTML=HERO+
+   `<div class="tools"><input id="search" type="search" placeholder="🔍 Search name, BHT or complaint" value="${esc(query)}" aria-label="Search patients"><button class="btn pri" id="newpt">➕ New patient</button></div>`+
+   (persisted?"":`<div class="banner">Storage is not available here. Records last only while this page is open. Use Backup to keep them.</div>`)+
+   (rows.length?rows.map(r=>{const d=r.data,n=d.name&&d.name.v||"Unnamed patient",
+     meta=[d.age&&d.age.v&&d.age.v+" y",d.sex&&d.sex.v,d.bht&&d.bht.v&&"BHT "+d.bht.v].filter(Boolean).join(", ");
+     const pc=(d.pc_main&&d.pc_main.v)||"";
+     return `<div class="card pt" data-open="${r.id}" tabindex="0" role="button"><div class="grow"><div class="nm">🧑 ${esc(n)}</div><div class="meta">${esc(meta)}</div><div class="meta">${esc(pc.slice(0,90))}</div></div><span class="pct">${progress(r)}%</span><button class="btn danger" data-del="${r.id}">${delArm===r.id?"Tap again":"🗑️"}</button></div>`}).join(""):
+   `<div class="empty"><span class="big">🏥</span>${records.length?"No patient matches that search.":"No patients yet. Tap New patient to start a history."}</div>`)+
+   `<div class="tools" style="margin-top:14px"><button class="btn" id="backup">💾 Backup and restore</button>${deferredInstall?'<button class="btn pri" id="install">📲 Install app</button>':""}</div>`;
+}
+
+const MIC=`<button type="button" class="mic" data-mic aria-label="Voice typing" title="Voice typing">🎤</button>`;
+
+function itemHTML(i){
+  const sin=i.si?`<span class="si">${esc(i.si)}</span>`:"";
+  const head=`<div class="qt"><span class="en">${esc(i.en)}</span>${sin}</div>`;
+  const v=val(i.id),n=note(i.id);
+  const sif=i.sif?` data-showif="${i.sif}"${val(i.sif.split("=")[0])!==i.sif.split("=")[1]?" hidden":""}`:"";
+  if(i.t==="y")return `<div class="q" data-v="${v}" data-q="${i.id}"${sif}>${head}<div class="seg"><button data-yn="y" class="${v==="y"?"on-y":""}">Yes</button><button data-yn="n" class="${v==="n"?"on-n":""}">No</button></div><div class="notebox ${n?"has":""}"><input class="note" data-f="n" placeholder="Describe" value="${esc(n)}" aria-label="Details for ${esc(i.en)}">${MIC}</div></div>`;
+  if(i.t==="a")return `<div class="q">${head}<div class="ta"><textarea data-f="v" data-id="${i.id}">${esc(v)}</textarea>${MIC}</div></div>`;
+  if(i.t==="an"){const none=v==="None";
+    return `<div class="q" data-q="${i.id}">${head}<div class="ta"><textarea data-f="v" data-id="${i.id}" ${none?"readonly":""}>${esc(v)}</textarea>${MIC}</div><div class="seg" style="margin-top:7px"><button data-no class="${none?"on-n":""}">No</button></div></div>`}
+  if(i.t==="s")return `<div class="q">${head}<select data-f="v" data-id="${i.id}"><option value="">Select</option>${i.opts.map(o=>`<option ${o===v?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`;
+  if(i.t==="c")return i.id==="rs_words"?`<div class="q"><div class="calc" style="font-weight:500">${esc(i.en)}</div></div>`:`<div class="q"><div class="qt"><span class="en">${esc(i.en)}</span></div><div class="calc" id="calc-${i.id}"></div></div>`;
+  const type=i.t==="n"?"number":i.t==="d"?"date":"text";
+  return `<div class="q">${head}<input type="${type}" ${i.t==="n"?'inputmode="decimal" min="0"':""} data-f="v" data-id="${i.id}" value="${esc(v)}"></div>`;
+}
+
+function groupHTML(s,g){
+  const canSkip=s.skip==="grp"&&g.title;
+  if(canSkip&&sk(cur,g.id))
+    return `<div class="gh"><h3>${esc(g.title)}</h3></div><div class="skipped"><span>✅ Skipped: nothing to report</span><button class="btn sm" data-unskip="${g.id}">Add details</button></div>`;
+  return (g.title?`<div class="gh"><h3>${esc(g.title)}</h3>${canSkip?`<button class="btn sm" data-skip="${g.id}">⏭️ Skip</button>`:""}</div>`:"")+g.items.map(itemHTML).join("");
+}
+
+function renderForm(keep){
+  const y=window.scrollY;view="form";setHeader();
+  const s=S[si];
+  if(val("dob")){const a=ageFrom(val("dob"));if(a!==null)(cur.data.age=cur.data.age||{}).v=String(a)}
+  app.className=showSi?"":"nosi";
+  let body;
+  if(s.skip==="sec"&&sk(cur,s.id))
+    body=`<div class="skipped"><span>✅ No complaints in this system</span><button class="btn sm" data-unskip="${s.id}">Add details</button></div>`;
+  else
+    body=(s.skip==="sec"?`<button class="btn skipbtn" data-skip="${s.id}">✅ No complaints in this system: skip</button>`:"")+
+         (s.bulk?`<button class="btn skipbtn" data-allno>✅ Mark everything as absent</button>`:"")+
+         s.groups.map(g=>groupHTML(s,g)).join("");
+  app.innerHTML=
+   `<div class="nav" id="nav">${S.map((x,k)=>`<button class="chip ${k===si?"cur":""} ${secState(x,cur)}" data-sec="${k}">${x.em} ${esc(x.nav)}</button>`).join("")}</div>`+
+   `<div class="warn" id="warn" hidden role="alert">⚠️ Pregnant and over 35 years old. Advanced maternal age: high-risk pregnancy. Refer for senior review.</div>`+
+   `<div class="toolbar"><select id="vlang" aria-label="Voice typing language"><option value="en-US" ${voiceLang==="en-US"?"selected":""}>🎤 Voice: English</option><option value="si-LK" ${voiceLang==="si-LK"?"selected":""}>🎤 Voice: Sinhala (සිංහල)</option></select><button class="btn" id="sitog">${showSi?"Hide Sinhala":"Show Sinhala"}</button></div>`+
+   `<div class="card"><h2>${s.em} ${esc(s.title)}</h2>`+(s.hint?`<p class="hint">${esc(s.hint)}</p>`:"")+body+`</div>`;
+  const cc=$(".chip.cur");if(cc)cc.scrollIntoView({inline:"center",block:"nearest"});
+  $("#prev").disabled=si===0;$("#next").textContent=si===S.length-1?"Finish":"Next";
+  derived();window.scrollTo(0,keep?y:0);
+}
+
+function derived(){
+  const py=$("#calc-py");if(py){const d=parseFloat(val("sm_day")),y=parseFloat(val("sm_yrs"));
+    py.textContent=(d>=0&&y>=0)?((d/20*y).toFixed(1)+" pack-years (1 pack-year = 20 per day for 12 months)"):"Enter cigarettes per day and years";}
+  const cg=$("#calc-cage");if(cg){const n=["cg_c","cg_a","cg_g","cg_e"].filter(k=>val(k)==="y").length;
+    cg.textContent=n+" / 4"+(n>=1?": positive, possible alcohol dependence":"");}
+  const w=$("#warn");if(w)w.hidden=!(val("sex")==="Female"&&val("preg")==="y"&&parseFloat(val("age"))>35);
+  document.querySelectorAll("[data-showif]").forEach(el=>{const p=el.dataset.showif.split("=");el.hidden=val(p[0])!==p[1]});
+}
+
+/* ---------- Summary ---------- */
+function summary(r){
+  const out=[],gv=id=>(r.data[id]&&r.data[id].v)||"";
+  if(gv("sex")==="Female"&&gv("preg")==="y"&&parseFloat(gv("age"))>35)out.push("WARNING: pregnant and over 35 years (advanced maternal age, high-risk pregnancy)");
+  S.forEach(s=>{
+    if(s.skip==="sec"&&sk(r,s.id)){out.push(s.title.toUpperCase()+"\n- No complaints");return}
+    const lines=[];
+    s.groups.forEach(g=>{
+      if(s.skip==="grp"&&g.title&&sk(r,g.id)){lines.push("- "+g.title.replace(/^\S+\s/,m=>/[A-Za-z]/.test(m)?m:"")+": nothing to report");return}
+      const neg=[];
+      g.items.forEach(i=>{const d=r.data[i.id]||{};if(i.t==="c")return;
+        if(i.t==="y"){if(d.v==="y")lines.push("- "+i.en+": yes"+(d.n?" ("+d.n+")":""));
+          else if(d.v==="n"){neg.push(i.en);if(d.n)lines.push("- "+i.en+": no ("+d.n+")")}}
+        else if(d.v)lines.push("- "+i.en+": "+d.v)});
+      if(neg.length)lines.push("- "+(s.id==="gexam"?"Absent: ":"Denies: ")+neg.join("; "));
+    });
+    if(s.id==="social"){const py=parseFloat(gv("sm_day"))/20*parseFloat(gv("sm_yrs"));if(!isNaN(py))lines.push("- Pack-years: "+py.toFixed(1))}
+    if(lines.length)out.push(s.title.toUpperCase()+"\n"+lines.join("\n"))});
+  return out.join("\n\n")||"Nothing recorded yet."}
+
+function renderSummary(){
+  view="summary";setHeader();$("#foot").hidden=true;$("#sumbtn").textContent="Edit";app.className="";
+  app.innerHTML=`<div class="card"><div class="row" style="margin-bottom:10px"><button class="btn pri" id="cpsum">📋 Copy summary</button><span class="hint" id="cpmsg" style="margin:0"></span></div><textarea class="sum" id="sumtxt" readonly>${esc(summary(cur))}</textarea></div>`;
+}
+
+/* ---------- Save ---------- */
+function touch(){cur.updatedAt=Date.now();$("#saved").textContent="Saving";
+  clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{saveTimer=null;const ok=await dbSave(cur);
+    if(!records.some(r=>r.id===cur.id))records.unshift(cur);
+    $("#saved").textContent=ok?"Saved ✓":"Not saved";},500)}
+
+/* ---------- Voice typing ---------- */
+let rec=null,recBtn=null;
+function micToggle(btn){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast("Voice typing is not supported in this browser. Use the microphone key on your keyboard instead.");return}
+  if(rec){const same=recBtn===btn;rec.stop();if(same)return}
+  const el=btn.parentElement.querySelector("textarea,input");if(!el||el.readOnly)return;
+  const r=new SR();r.lang=voiceLang;r.continuous=true;r.interimResults=false;
+  r.onresult=ev=>{for(let i=ev.resultIndex;i<ev.results.length;i++){if(ev.results[i].isFinal){
+    const t=ev.results[i][0].transcript.trim();el.value=(el.value?el.value.replace(/\s+$/,"")+" ":"")+t;el.dispatchEvent(new Event("input",{bubbles:true}))}}};
+  r.onerror=ev=>{const m={"not-allowed":"Microphone permission is blocked. Allow it in the browser settings.","service-not-allowed":"Microphone permission is blocked. Allow it in the browser settings.","network":"Voice typing needs an internet connection. Use the keyboard microphone key offline.","language-not-supported":"That voice language is not available on this device.","no-speech":"No speech heard."};
+    toast(m[ev.error]||"Voice typing stopped: "+ev.error)};
+  r.onend=()=>{btn.classList.remove("rec");if(rec===r){rec=null;recBtn=null}};
+  rec=r;recBtn=btn;btn.classList.add("rec");
+  try{r.start();toast("Listening. Tap the microphone again to stop.")}catch(e){btn.classList.remove("rec");rec=null;recBtn=null}
+}
+
+/* ---------- Events ---------- */
+app.addEventListener("click",async e=>{
+  const t=e.target;
+  const mic=t.closest("[data-mic]");if(mic){micToggle(mic);return}
+  const del=t.closest("[data-del]");
+  if(del){e.stopPropagation();const id=del.dataset.del;
+    if(delArm===id){await dbDelete(id);records=records.filter(r=>r.id!==id);delArm=null}else delArm=id;renderList();return}
+  const op=t.closest("[data-open]");if(op){cur=records.find(r=>r.id===op.dataset.open);si=0;delArm=null;renderForm();return}
+  if(t.id==="newpt"){cur={id:newId(),createdAt:Date.now(),updatedAt:Date.now(),data:{}};si=0;renderForm();return}
+  if(t.id==="backup"){openBackup();return}
+  if(t.id==="install"&&deferredInstall){deferredInstall.prompt();deferredInstall=null;renderList();return}
+  const sec=t.closest("[data-sec]");if(sec){si=+sec.dataset.sec;renderForm();return}
+  if(t.id==="sitog"){showSi=!showSi;renderForm(true);return}
+  const skb=t.closest("[data-skip]");if(skb){cur.data["_sk_"+skb.dataset.skip]={v:"y"};touch();renderForm(S[si].skip==="grp");return}
+  const usk=t.closest("[data-unskip]");if(usk){delete cur.data["_sk_"+usk.dataset.unskip];touch();renderForm(true);return}
+  if(t.closest("[data-allno]")){S[si].groups.forEach(g=>g.items.forEach(i=>{if(i.t==="y"){const d=cur.data[i.id]=cur.data[i.id]||{};if(!d.v)d.v="n"}}));touch();renderForm(true);return}
+  const no=t.closest("[data-no]");if(no){const q=no.closest(".q"),id=q.dataset.q,ta=q.querySelector("textarea"),d=cur.data[id]=cur.data[id]||{};
+    if(d.v==="None"){d.v="";ta.value="";ta.readOnly=false;no.className=""}else{d.v="None";ta.value="None";ta.readOnly=true;no.className="on-n"}
+    touch();return}
+  const yn=t.closest("[data-yn]");if(yn){const q=yn.closest(".q"),id=q.dataset.q,v=yn.dataset.yn;
+    const d=cur.data[id]=cur.data[id]||{};d.v=d.v===v?"":v;
+    q.dataset.v=d.v;q.querySelectorAll("[data-yn]").forEach(b=>b.className=(b.dataset.yn===d.v)?("on-"+d.v):"");
+    derived();touch();return}
+  if(t.id==="cpsum"){const ta=$("#sumtxt");ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}
+    if(!ok&&navigator.clipboard){try{await navigator.clipboard.writeText(ta.value);ok=true}catch(_){}}
+    $("#cpmsg").textContent=ok?"Copied":"Select the text and copy it manually";}
+});
+app.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.open){e.preventDefault();e.target.click()}});
+app.addEventListener("input",e=>{const t=e.target;
+  if(t.id==="search"){query=t.value;const p=t.selectionStart;renderList();const s=$("#search");s.focus();s.setSelectionRange(p,p);return}
+  if(!cur||!t.dataset.f)return;
+  if(t.dataset.f==="n"){const id=t.closest(".q").dataset.q;(cur.data[id]=cur.data[id]||{}).n=t.value;t.closest(".notebox").classList.toggle("has",!!t.value)}
+  else{(cur.data[t.dataset.id]=cur.data[t.dataset.id]||{}).v=t.value}
+  if(t.dataset.id==="dob"){const a=ageFrom(t.value);if(a!==null){(cur.data.age=cur.data.age||{}).v=String(a);const ai=document.querySelector('[data-id="age"]');if(ai)ai.value=a}}
+  if(t.dataset.id==="name")$("#title").textContent=t.value||"New patient";
+  derived();touch()});
+app.addEventListener("change",e=>{const t=e.target;
+  if(t.id==="vlang"){voiceLang=t.value;return}
+  if(t.tagName==="SELECT"&&cur&&t.dataset.f){(cur.data[t.dataset.id]=cur.data[t.dataset.id]||{}).v=t.value;derived();touch()}});
+
+$("#back").onclick=async()=>{if(rec)rec.stop();
+  if(saveTimer){clearTimeout(saveTimer);saveTimer=null;await dbSave(cur);if(!records.some(r=>r.id===cur.id))records.unshift(cur)}
+  records=await dbLoadAll();renderList()};
+$("#sumbtn").onclick=()=>{if(view==="form")renderSummary();else renderForm()};
+$("#prev").onclick=()=>{if(si>0){si--;renderForm()}};
+$("#next").onclick=()=>{if(si<S.length-1){si++;renderForm()}else renderSummary()};
+
+/* ---------- Backup ---------- */
+const dlg=$("#dlg");
+function openBackup(){$("#bk").value=JSON.stringify({app:"ward-history",version:2,patients:records},null,1);$("#bkmsg").textContent="";dlg.showModal()}
+$("#bkclose").onclick=()=>dlg.close();
+$("#bkcopy").onclick=()=>{const ta=$("#bk");ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}$("#bkmsg").textContent=ok?"Copied.":"Copy failed. Select the text and copy it manually."};
+$("#bkdl").onclick=()=>{try{const b=new Blob([$("#bk").value],{type:"application/json"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(b);a.download="ward-history-backup.json";document.body.appendChild(a);a.click();a.remove();$("#bkmsg").textContent="Download started."}catch(e){$("#bkmsg").textContent="Download is blocked here. Use Copy instead."}};
+$("#bkimp").onclick=async()=>{try{const j=JSON.parse($("#bk").value);const list=Array.isArray(j)?j:j.patients;if(!Array.isArray(list))throw 0;
+  let n=0;for(const r of list){if(r&&r.id&&r.data){await dbSave(r);n++}}
+  records=await dbLoadAll();renderList();$("#bkmsg").textContent="Imported "+n+" patient"+(n===1?"":"s")+"."}catch(e){$("#bkmsg").textContent="That text is not a valid backup."}};
+
+/* ---------- Offline (service worker) and install ---------- */
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;if(view==="list")renderList()});
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+
+/* ---------- Start ---------- */
+(async()=>{records=await dbLoadAll();renderList()})();
+</script>
+</body>
+</html>
